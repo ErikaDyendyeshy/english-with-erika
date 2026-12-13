@@ -12,7 +12,7 @@
 <nav aria-label="Розділи уроку"><button data-page="cards">Картки</button><button data-page="practice">Вправи</button><button data-page="notes">Конспект</button><button data-page="progress">Прогрес</button><button data-page="verb-guide">Форми дієслів</button></nav>
 <section id="cards"><h2>Картки пам’яті</h2><div class="row"><label for="deck">Добірка</label><select id="deck"><option value="all">Усі картки</option><option value="verbs">Неправильні дієслова</option><option value="phrases">Слова й фрази</option><option value="due">Час повторити</option></select></div>
 <div class="panel card" aria-live="polite"><small id="count"></small><h3 class="word" id="front"></h3><p id="cue"></p><div id="back" hidden></div><a id="guideLink" href="#verb-guide" hidden>Коли брати V2, а коли V3?</a><button id="flip" class="primary">Показати відповідь</button><div class="row" id="rate" hidden><button id="again">Ще повчу</button><button class="primary" id="know">Пам’ятаю</button></div></div><div class="row actions"><button id="prev">← Назад</button><button id="next">Далі →</button></div></section>
-<section id="practice" hidden><h2>Перевір себе</h2><form class="panel" id="quiz"><small id="qnum"></small><h3><label for="entry" id="question"></label></h3><div class="row"><input id="entry" lang="en" placeholder="Твоя відповідь" required autocomplete="off" spellcheck="false"><button class="primary">Перевірити</button></div><p id="feedback" role="status"></p><div class="row"><button type="button" id="hint">Підказка</button><button type="button" id="qnext">Наступна вправа →</button></div></form></section>
+<section id="practice" hidden><h2>Перевір себе</h2><form class="panel" id="quiz"><small id="qnum"></small><p id="task"></p><h3 lang="en"><label for="entry" id="question"></label></h3><p id="meaning" class="muted"></p><div class="row"><input aria-describedby="task meaning" id="entry" lang="en" placeholder="Твоя відповідь" required autocomplete="off" spellcheck="false"><button class="primary">Перевірити</button></div><p id="feedback" role="status"></p><div class="row"><button type="button" id="hint">Підказка</button><button type="button" id="reveal">Показати розбір</button><button type="button" id="qnext">Наступна вправа →</button></div></form></section>
 <section id="notes" hidden><h2>Конспект уроку</h2>
 <details open><summary>To be · бути</summary><p>Українською кажемо «Я вдома». Англійською між «я» та «вдома» потрібне дієслово: <b>I am at home.</b></p><p>I → am / was<br>He, she, it → is / was<br>You, we, they → are / were</p><p><b>I am a developer.</b> Ким я працюю.<br><b>I work.</b> Що я роблю зазвичай.<br><b>I am working.</b> Що я роблю зараз.</p></details>
 <details><summary>Present Simple та Present Continuous</summary><p><b>I work on Mondays. She works on Mondays.</b> Для звичок використовуй основну форму, а з he, she, it додавай -s або -es.</p><p>Do you work? Does she work? I don’t work. She doesn’t work. Після do або does дієслово має основну форму.</p><p><b>She is working now.</b> Для дії в процесі поєднай am, is або are із формою на -ing. Is she working? She isn’t working.</p></details>
@@ -43,7 +43,19 @@ const verbs=[
 const phrases=[
 ['перспективна кар’єра','a promising career'],['спробувати','give it a try'],['низька зарплата','a low salary'],['закінчити курс','complete a course'],['працювати фрилансеркою','work as a freelancer'],['шукати вакансії','look for job openings'],['покращувати свої навички','improve my skills'],['у вільний час','in my free time'],['як працює система','how the system works'],['художня література','fiction'],['любовні романи','romance novels'],['фентезійні романи','fantasy novels'],['думати про','think about'],['взагалі (у запереченнях)','at all'],['щонеділі','on Sundays'],['раніше я багато читала','I used to read a lot.'],['Мені це завдання здається складним.','I find this task difficult.'],['Мені подобається вивчати нове.','I enjoy learning new things.']];
 const questions=[
-['I ___ a developer.','am','Хто я? Згадай форму be для I.'],['She ___ at home yesterday.','was','Yesterday вказує на минуле.'],['We ___ ready yesterday.','were','Потрібна минула форма be для we.'],['Every day she ___ (work) at a bank.','works','У Present Simple після she додай закінчення.'],['I am ___ (learn) English now.','learning','Дія відбувається зараз.'],['___ she work on Sundays?','does','Для питання в Present Simple потрібне допоміжне дієслово.'],['Yesterday they ___ (go) home.','went','Згадай V2 від go.'],['Last week we ___ (have) a meeting.','had','Потрібна V2 від have.'],['I used to ___ (read) a lot.','read','Після used to ставимо V1.'],['I work ___ a designer.','as','Називаємо професію.'],['Виправ речення: I am work every day.','I work every day','Це звичка.'],['Склади питання: you / what / do / do / on Sundays','What do you do on Sundays','Спочатку питальне слово, потім допоміжне дієслово.']];
+  ['I ___ a developer.', 'am', 'Встав одне слово: форму be (бути) для I у теперішньому часі.', 'Я розробниця.', 'Українською ми пропускаємо «є». В англійській перед назвою професії потрібне дієслово: I am.'],
+  ['She ___ at home yesterday.', 'was', 'Встав одне слово: форму be (бути) для she у минулому часі.', 'Вона була вдома вчора.', 'At home означає «вдома». Пропущено «була». Yesterday відсилає до минулого, а з she вживаємо was.'],
+  ['We ___ ready yesterday.', 'were', 'Встав одне слово: яку форму має be (бути) після we у минулому часі?', 'Ми були готові вчора.', 'Ready означає «готові». Це вже опис нашого стану. У пропуску бракує слова «були». Зараз кажемо we are ready, а про вчора — we were ready.'],
+  ['Every day she ___ at a bank.', 'works', 'Встав форму work (працювати), яка описує звичку.', 'Вона щодня працює в банку.', 'У Present Simple з she додаємо до work закінчення -s.'],
+  ['I am ___ English now.', 'learning', 'Встав форму learn (вивчати) для дії, яка триває зараз. Слово am уже є.', 'Я зараз вивчаю англійську.', 'Після am для дії в процесі ставимо форму на -ing: learn → learning.'],
+  ['___ she work on Sundays?', 'does', 'Встав допоміжне дієслово для питання про звичку. Вибери do або does.', 'Вона працює щонеділі?', 'З she питання починається з does, а work залишається в основній формі.'],
+  ['Yesterday they ___ home.', 'went', 'Встав минулу форму go (іти).', 'Учора вони пішли додому.', 'Це твердження про подію в минулому. Друга форма go — went.'],
+  ['Last week we ___ a meeting.', 'had', 'Встав минулу форму have (мати).', 'Минулого тижня в нас була зустріч.', 'Have a meeting означає «мати зустріч». Для минулого часу беремо другу форму have — had.'],
+  ['I used to ___ a lot.', 'read', 'Встав правильну форму read (читати) після used to.', 'Раніше я багато читала.', 'Колишню звичку вже позначає used to. Після нього вживаємо основну форму read, яка тут звучить /riːd/.'],
+  ['I work ___ a designer.', 'as', 'Встав одне слово між work і назвою професії. Вибери as, for або at.', 'Я працюю дизайнеркою.', 'Work as означає «працювати кимось». For вказує на роботодавця, at — на місце роботи.'],
+  ['I am work every day.', 'I work every day', 'У реченні є одне зайве слово. Прибери його й напиши все виправлене речення.', 'Я працюю щодня.', 'Every day описує звичку. Після I достатньо дієслова work.'],
+  ['you / what / do / do / on Sundays', 'What do you do on Sundays', 'Склади ціле питання з усіх поданих слів. Використай do двічі.', 'Що ти робиш щонеділі?', 'Почни з What. Перше do допомагає утворити питання. Друге do після you означає «робиш».']
+].map(([prompt,answer,task,meaning,explanation])=>({prompt,answer,task,meaning,explanation}));
 const cards=[...verbs.map(([base,past,part,meaning,example])=>({key:base,front:base,meaning,forms:[base,past,part],example})),...phrases.map(([front,answer])=>({key:answer,front,answer}))];
 let state={records:{},solved:[]};
 try{const data=JSON.parse(localStorage.getItem('ewe-progress'));if(data?.records&&Array.isArray(data.solved))state=data}catch{}
@@ -60,10 +72,30 @@ $('flip').onclick=()=>{const c=deck[index],back=$('back');back.replaceChildren()
 function move(step){if(deck.length)index=(index+step+deck.length)%deck.length;showCard()}
 function score(known){const c=deck[index],stage=known?Math.min((state.records[c.key]?.stage||0)+1,3):0;const date=new Date();date.setDate(date.getDate()+[0,1,3,7][stage]);date.setHours(0,0,0,0);state.records[c.key]={stage,due:date.getTime()};persist();if(known&&$('deck').value==='due'){deck.splice(index,1);if(index>=deck.length)index=0;showCard()}else move(1)}
 $('know').onclick=()=>score(true);$('again').onclick=()=>score(false);$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('deck').onchange=chooseDeck;
-function showQuiz(){$('qnum').textContent='Вправа '+(q+1)+' / '+questions.length;$('question').textContent=questions[q][0];$('entry').value='';$('feedback').textContent=''}
+function showQuiz(){
+  const item=questions[q];
+  $('qnum').textContent='Вправа '+(q+1)+' / '+questions.length;
+  $('task').textContent=item.task;
+  $('question').textContent=item.prompt;
+  $('meaning').textContent=item.meaning;
+  $('entry').placeholder=item.prompt.includes('___')?'Одне слово англійською':'Ціле речення англійською';
+  $('entry').value='';
+  $('feedback').textContent='';
+}
 const normalize=s=>s.trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
-$('quiz').onsubmit=e=>{e.preventDefault();const ok=normalize($('entry').value)===normalize(questions[q][1]);$('feedback').textContent=ok?'Правильно! '+questions[q][1]:'Спробуй ще раз. '+questions[q][2];if(ok&&!state.solved.includes(q)){state.solved.push(q);persist()}};
-$('hint').onclick=()=>{$('feedback').textContent=questions[q][2]};$('qnext').onclick=()=>{q=(q+1)%questions.length;showQuiz();$('entry').focus()};
+function solution(item){
+  const sentence=item.prompt.includes('___')?item.prompt.replace('___',item.answer):item.answer+(item.prompt.includes('/')?'?':'.');
+  return sentence[0].toUpperCase()+sentence.slice(1)+' — '+item.meaning+' '+item.explanation;
+}
+$('quiz').onsubmit=e=>{
+  e.preventDefault();
+  const item=questions[q],ok=normalize($('entry').value)===normalize(item.answer);
+  $('feedback').textContent=ok?'Правильно! '+solution(item):'Спробуй ще раз. '+item.task+' Можна відкрити розбір нижче.';
+  if(ok&&!state.solved.includes(q)){state.solved.push(q);persist()}
+};
+$('hint').onclick=()=>{$('feedback').textContent=questions[q].explanation};
+$('reveal').onclick=()=>{$('feedback').textContent=solution(questions[q])};
+$('qnext').onclick=()=>{q=(q+1)%questions.length;showQuiz();$('entry').focus()};
 function stats(){const known=cards.filter(c=>state.records[c.key]?.stage>0).length;const later=cards.map(c=>state.records[c.key]?.due).filter(d=>d>Date.now());$('cardStats').textContent='Пам’ятаю: '+known+' із '+cards.length;$('cardBar').value=known;$('exerciseStats').textContent='Розв’язано: '+state.solved.length+' із '+questions.length;$('exerciseBar').value=state.solved.length;$('reviewDate').textContent='До повторення разом із новими: '+cards.filter(due).length+'.'+(later.length?' Найближче заплановане повторення — '+new Date(Math.min(...later)).toLocaleDateString('uk-UA')+'.':'')}
 function page(id){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==id);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===id)));if(id==='progress')stats();if(id==='cards'&&$('deck').value==='due')chooseDeck()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.page});$('review').onclick=()=>{$('deck').value='due';if(location.hash==='#cards')page('cards');else location.hash='cards'};
